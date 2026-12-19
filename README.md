@@ -895,23 +895,4 @@ The recorded example uses metal layers 4 and 5 for straps and metal layer 1 for 
 
 ![Power distribution layout](./images/lay.png)
 
-## References
 
-1. https://www.eng.biu.ac.il/temanad/digital-vlsi-design/
-2. https://github.com/bhargav-vlsi/Physical_design_open_lane
-3. https://github.com/alwinshaju08/Physicaldesign_openlane
-
-## Acknowledgements
-
-The source material acknowledges the contributions and guidance of:
-
-1. Kunal Ghosh, Founder, VSD Corp. Pvt. Ltd.
-2. Sumanto Kar, Senior Project Technical Assistant, IIT Bombay.
-3. Alwin Shaju, IIIT Bangalore.
-4. Adam Teman, Associate Professor, Bar-Ilan University, Israel.
-
----
-
-**Note:** Some command examples contain machine-specific paths, run tags, and tool-version details from the original environment. Update those values to match your own OpenLane installation and run directories before executing the commands.
-
-The image references under `./images/` require the corresponding files to exist in the repository's `images` folder.
