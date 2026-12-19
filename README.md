@@ -1,4 +1,4 @@
-# Physical Design Using OpenLane
+#Physical Design of picorv32 Core on sky130 PDK
 
 This repository documents an open-source digital ASIC implementation flow using **OpenLane** and the **Sky130 PDK**. It covers the RTL-to-GDSII process, standard-cell design and characterization, floorplanning, placement, timing analysis, clock-tree synthesis, power distribution, routing, and physical verification.
 
