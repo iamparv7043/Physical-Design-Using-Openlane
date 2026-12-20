@@ -1,6 +1,6 @@
 # Physical Design of picorv32 Core on sky130 PDK
 
-This repository documents an open-source digital ASIC implementation flow using **OpenLane** and the **Sky130 PDK**. It covers the RTL-to-GDSII process, standard-cell design and characterization, floorplanning, placement, timing analysis, clock-tree synthesis, power distribution, routing, and physical verification.
+This repository documents an open-source digital ASIC implementation flow using **OpenLane** and the **Sky130 PDK**. It covers the RTL-to-GDSII process, floorplanning, placement, timing analysis, clock-tree synthesis, power distribution, routing, and physical verification.
 
 ## Contents
 
@@ -12,9 +12,6 @@ This repository documents an open-source digital ASIC implementation flow using 
 - [Running OpenLane](#running-openlane)
 - [Synthesis](#synthesis)
 - [Floorplanning and Placement](#floorplanning-and-placement)
-- [Standard-Cell Design and Characterization](#standard-cell-design-and-characterization)
-- [Inverter Layout and SPICE Simulation](#inverter-layout-and-spice-simulation)
-- [Integrating a Custom Standard Cell](#integrating-a-custom-standard-cell)
 - [Static Timing Analysis](#static-timing-analysis)
 - [Clock Tree Synthesis](#clock-tree-synthesis)
 - [Routing and Physical Verification](#routing-and-physical-verification)
@@ -48,8 +45,6 @@ The generated instructions must match the instruction set architecture of the ta
 
 A digital ASIC design flow requires three major elements: **RTL IPs, EDA tools, and a Process Design Kit (PDK)**.
 
-![Open-source ASIC requirements](https://github.com/KanishR1/vsd_openlane_workshop/assets/88330171/7c3b4a4d-ff10-4b12-89db-0e6c8cb6a612)
-
 ### RTL IPs
 
 RTL IPs (Register Transfer Level Intellectual Property) are reusable digital hardware blocks described at the register-transfer level using a hardware description language (HDL), such as Verilog or VHDL.
@@ -69,8 +64,6 @@ PDKs commonly include technology information, device models, design rules, and l
 Examples include **Sky130, GF180MCU, and ASAP7**.
 
 ## RTL-to-GDSII Flow
-
-![Simplified RTL-to-GDSII flow](https://github.com/KanishR1/vsd_openlane_workshop/assets/88330171/9ebd56da-1b8f-4f62-8ab0-9a0db0a0a1fc)
 
 The RTL-to-GDSII process takes a hardware description through implementation and verification stages to produce the physical layout data used for fabrication.
 
@@ -115,8 +108,6 @@ The flow integrates tools for the following tasks:
 | LVS checks | Netgen |
 | Antenna checks | Magic |
 | Circuit validity checks | CVC |
-
-![OpenLane flow](https://github.com/KanishR1/vsd_openlane_workshop/assets/88330171/87ecc681-ab20-4c14-adae-a72c5cacfc70)
 
 ## OpenLane Installation
 
@@ -346,21 +337,15 @@ Aspect Ratio = Height of Core / Width of Core
 
 An aspect ratio of 1 corresponds to a square core.
 
-<img width="307" alt="Utilization and floorplan illustration" src="https://github.com/KanishR1/vsd_openlane_workshop/assets/88330171/357c02fa-b849-41a1-8720-8c47094c220e">
-
 ### Pre-placed Cells and Decoupling Capacitors
 
 Pre-placed cells are larger or predefined blocks, such as memory blocks and other functional units, that are positioned before standard-cell placement and routing. They can support performance optimization, IP integration, and power optimization.
 
 Decoupling capacitors are placed close to power-hungry blocks to provide a local charge reservoir during switching events. They help reduce supply-voltage fluctuations and noise by supplying transient current locally and replenishing their charge from the power supply between switching events.
 
-![Pre-placed cell illustration](https://github.com/KanishR1/vsd_openlane_workshop/assets/88330171/6b36fb30-980c-48ab-8c27-895f9e740867)
-
 ### Power Planning
 
 Power planning defines how power and ground are distributed throughout the IC. Multiple VDD and GND connection points help distribute current across the design and can reduce the impact of voltage drop, ground bounce, and supply noise.
-
-![Power planning illustration](https://github.com/KanishR1/vsd_openlane_workshop/assets/88330171/2ba3adcf-8a1d-4ef6-9e14-11a9e5cb0608)
 
 ### Pin Placement
 
@@ -401,273 +386,6 @@ magic -T /home/kanish/.volare/sky130A/libs.tech/magic/sky130A.tech lef read ../.
 ```
 
 ![Placement in Magic](./images/placement_magic.png)
-
-## Standard-Cell Design and Characterization
-
-A standard-cell library contains information about the cells available for implementation, including their function, dimensions, drive strength, and threshold-voltage options.
-
-A typical standard-cell design and characterization flow includes:
-
-1. **Inputs:** PDK files, DRC and LVS rules, SPICE models, library information, and user-defined specifications.
-2. **Design:** Circuit design, layout design, parasitic extraction, and characterization for timing, noise, and power.
-3. **Outputs:** CDL, LEF, GDSII, extracted SPICE netlists, and timing, noise, and power `.lib` files.
-
-### Standard-Cell Characterization Flow
-
-A typical characterization sequence includes:
-
-1. Read the model and technology files.
-2. Read the extracted SPICE netlist.
-3. Recognize the behavior of the cells.
-4. Read the subcircuits.
-5. Attach power sources.
-6. Apply the characterization stimulus.
-7. Specify output capacitance loads.
-8. Provide the simulation commands.
-
-The source material identifies **GUNA** as the characterization software used to process these inputs and generate timing, noise, and power models.
-
-### Timing Thresholds
-
-Timing libraries use threshold definitions to specify where input and output transitions are measured.
-
-| Timing Definition | Value |
-|---|---:|
-| `slew_low_rise_thr` | 20% |
-| `slew_high_rise_thr` | 80% |
-| `slew_low_fall_thr` | 20% |
-| `slew_high_fall_thr` | 80% |
-| `in_rise_thr` | 50% |
-| `in_fall_thr` | 50% |
-| `out_rise_thr` | 50% |
-| `out_fall_thr` | 50% |
-
-### Propagation Delay and Transition Time
-
-**Propagation Delay** is the difference between the time when the input reaches its specified threshold and the time when the output reaches its specified threshold.
-
-```text
-Propagation delay = time(out_thr) - time(in_thr)
-```
-
-**Transition Time** measures how long a signal takes to move between logic levels. It is commonly measured between 10% and 90%, or between 20% and 80%, of the signal range.
-
-```text
-Rise transition time = time(slew_high_rise_thr) - time(slew_low_rise_thr)
-
-Fall transition time = time(slew_high_fall_thr) - time(slew_low_fall_thr)
-```
-
-## Inverter Layout and SPICE Simulation
-
-### Switching Threshold
-
-The switching threshold, `Vm`, of a CMOS inverter is the input voltage at which the inverter changes its output state. It is an important characteristic when evaluating inverter behavior.
-
-Static analysis examines stable operating conditions, while dynamic analysis examines switching behavior, delays, and transitions.
-
-![Inverter switching threshold](./images/img.png)
-
-### View an Inverter Layout in Magic
-
-The following commands clone the standard-cell design example and open the inverter layout:
-
-```bash
-git clone https://github.com/nickson-jose/vsdstdcelldesign.git
-
-magic -T ./libs/sky130A.tech sky130_inv.mag &
-```
-
-![Inverter standard-cell layout](./images/vsd_std_cell.png)
-
-### Summary of the 16-mask CMOS Process
-
-The documented 16-mask CMOS process includes the following stages:
-
-1. Substrate preparation.
-2. N-well formation.
-3. P-well formation.
-4. Gate-oxide deposition.
-5. Polysilicon deposition.
-6. Polysilicon masking and etching.
-7. N-well masking and implantation.
-8. P-well masking and implantation.
-9. Source/drain implantation.
-10. Gate formation.
-11. Source/drain masking and etching.
-12. Contact and via formation.
-13. Metal deposition.
-14. Metal masking and etching.
-15. Passivation-layer deposition.
-16. Final testing and packaging.
-
-![16-mask CMOS fabrication process](./images/16_step.png)
-
-### SPICE Extraction from Magic
-
-Run the following commands in the Magic `tkcon` window to extract the circuit and its parasitics:
-
-```tcl
-extract all
-
-ext2spice cthresh 0 rthresh 0
-
-ext2spice
-```
-
-The `ext2spice` command converts the extracted `.ext` file into a SPICE netlist. The `cthresh` and `rthresh` settings in this example request extraction of parasitic capacitance and resistance.
-
-The extracted SPICE netlist is then prepared for simulation. The following is the example inverter netlist from the source material:
-
-```spice
-* SPICE3 file created from sky130_inv.ext - technology: sky130A
-
-.option scale=0.01u
-.include ./libs/pshort.lib
-.include ./libs/nshort.lib
-
-* .subckt sky130_inv A Y VPWR VGND
-M1000 Y A VGND VGND nshort_model.0 w=35 l=23
-+ ad=1.44n pd=0.152m as=1.37n ps=0.148m
-M1001 Y A VPWR VPWR pshort_model.0 w=37 l=23
-+ ad=1.44n pd=0.152m as=1.52n ps=0.156m
-
-VDD VPWR 0 3.3V
-VSS VGND 0 0V
-Va A VGND PULSE(0V 3.3V 0 0.1ns 0.1ns 2ns 4ns)
-
-C0 A VPWR 0.0774f
-C1 VPWR Y 0.117f
-C2 A Y 0.0754f
-C3 Y VGND 2f
-C4 A VGND 0.45f
-C5 VPWR VGND 0.781f
-* .ends
-
-.tran 1n 20n
-.control
-run
-.endc
-.end
-```
-
-Run the simulation from a terminal:
-
-```bash
-ngspice sky130_inv.spice
-```
-
-Plot the waveform:
-
-```text
-plot y vs time a
-```
-
-![NGSpice waveform](./images/ngspice_plt.png)
-
-### Inverter Timing Measurements
-
-The source material records four timing parameters for the inverter:
-
-- **Rise Transition:** Output transition from 20% to 80% of its maximum value.
-- **Fall Transition:** Output transition from 80% to 20% of its maximum value.
-- **Cell Rise Delay:** Difference between the 50% output-rise time and the 50% input-fall time.
-- **Cell Fall Delay:** Difference between the 50% output-fall time and the 50% input-rise time.
-
-The recorded measurements are:
-
-| Parameter | Calculation | Recorded Value |
-|---|---|---:|
-| Rise transition | `2.25421 - 2.18636` | `0.006785 ns / 67.85 ps` |
-| Fall transition | `4.09605 - 4.05554` | `0.04051 ns / 40.51 ps` |
-| Cell rise delay | `2.21701 - 2.14989` | `0.06689 ns / 66.89 ps` |
-| Cell fall delay | `4.07816 - 4.05011` | `0.02805 ns / 28.05 ps` |
-
-## Integrating a Custom Standard Cell
-
-### Naming the Cell and Generating LEF
-
-In Magic's `tkcon` window, save the custom cell using the name:
-
-```text
-sky130_vsdinv.mag
-```
-
-Generate the LEF file with:
-
-```tcl
-lef write
-```
-
-This creates `sky130_vsdinv.lef`.
-
-### Configure the Custom Cell for an ASIC Design
-
-Copy the custom LEF and the relevant typical, slow, and fast Liberty files into the `src` directory of the `picorv32a` design.
-
-The source material uses the following `config.tcl` settings:
-
-```tcl
-# Design
-set ::env(DESIGN_NAME) "picorv32a"
-set ::env(VERILOG_FILES) "$::env(DESIGN_DIR)/src/picorv32a.v"
-
-set ::env(CLOCK_PORT) "clk"
-set ::env(CLOCK_NET) $::env(CLOCK_PORT)
-
-set ::env(GLB_RESIZER_TIMING_OPTIMIZATIONS) {1}
-
-set ::env(LIB_SYNTH) "$::env(OPENLANE_ROOT)/designs/picorv32a/src/sky130_fd_sc_hd__typical.lib"
-set ::env(LIB_SLOWEST) "$::env(OPENLANE_ROOT)/designs/picorv32a/src/sky130_fd_sc_hd__slow.lib"
-set ::env(LIB_FASTEST) "$::env(OPENLANE_ROOT)/designs/picorv32a/src/sky130_fd_sc_hd__fast.lib"
-set ::env(LIB_TYPICAL) "$::env(OPENLANE_ROOT)/designs/picorv32a/src/sky130_fd_sc_hd__typical.lib"
-
-set ::env(EXTRA_LEFS) [glob $::env(OPENLANE_ROOT)/designs/$::env(DESIGN_NAME)/src/*.lef]
-
-set filename $::env(DESIGN_DIR)/$::env(PDK)_$::env(STD_CELL_LIBRARY)_config.tcl
-
-if { [file exists $filename] == 1} {
-    source $filename
-}
-```
-
-After `make mount`, integrate the LEF and run synthesis:
-
-```tcl
-prep -design picorv32a -tag RUN_2023.09.09_20.37.18 -overwrite
-
-set lefs [glob $::env(DESIGN_DIR)/src/*.lef]
-
-add_lefs -src $lefs
-
-run_synthesis
-```
-
-![Custom LEF integration](./images/my_lef.png)
-
-### Delay Tables
-
-Cell delay depends on both the input transition (slew) and the output load capacitance.
-
-Even when two instances use the same cell, their delays can differ because their input slews and output loads differ. For example, a long interconnect can degrade the input transition compared with a short interconnect.
-
-Timing libraries represent this behavior using delay tables indexed by input slew and output load. When a requested value lies between characterized table entries, the timing engine uses interpolation to estimate the corresponding delay.
-
-![Delay table](./images/delay_tab.png)
-
-### Custom-Cell Flow Observations
-
-The source material records that synthesis completed with positive slack and that the timing constraints were met.
-
-During floorplanning, the run placed 504 endcaps and 6,731 tapcells across 275 original rows.
-
-After placement, the layout can be checked in Magic. The example command is:
-
-```bash
-magic -T /home/kanish/OpenLane/vsdstdcelldesign/libs/sky130A.tech lef read tmp/merged.nom.lef def read results/floorplan/picorv32a.def &
-```
-
-![Custom-cell placement view](./images/my_lef.png)
 
 ## Static Timing Analysis
 
@@ -894,5 +612,3 @@ The PDN generation step creates the power structures used to distribute supply a
 The recorded example uses metal layers 4 and 5 for straps and metal layer 1 for standard-cell rails. It also notes a track pitch of 2.72 for the standard-cell arrangement described in that design.
 
 ![Power distribution layout](./images/lay.png)
-
-
